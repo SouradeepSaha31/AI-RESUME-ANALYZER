@@ -22,15 +22,18 @@ def fix_character_spacing(text):
 
     return "\n".join(cleaned_lines)
 
+import re
 
 def clean_text(text):
 
     text = text.lower() # Convert to lowercase
-    text = re.sub(r'[^\w\s]', ' ', text) # Remove special characters
-    text = re.sub(r'\s+',  ' ', text) # Remove extra spaces
-    text = text.strip() # Remove leading/trailing spaces
-
+    text = re.sub(r'[^\w\s\n\r]', ' ', text)  # 1. Remove special characters but DO NOT remove newlines (\n)
+    text = re.sub(r'[ \t]+', ' ', text) # 2. Remove extra horizontal spaces (spaces and tabs) but keep enters
+    text = re.sub(r'[\r\n]+', '\n', text) # 3. Remove extra blank lines if there are more than two in a row
+    text = '\n'.join([line.strip() for line in text.splitlines()]) # 4. Strip leading/trailing whitespace from each individual line
+    
     return text
+
 
 def tokenize(text):
     return word_tokenize(text)
@@ -83,10 +86,10 @@ def final_cleaner(rawText):
     # print(len(lemmatizedTokens))
 
 
-    return (cleanedText, lemmatizedTokens)
+    return (plainedText, cleanedText, lemmatizedTokens)
 
 
-raw_text = extract_text_from_pdf("./data/resumes/resume1.pdf")
-cleanedText, lemmatizedTokens = final_cleaner(raw_text)
-print(cleanedText)
-print(lemmatizedTokens)
+# raw_text = extract_text_from_pdf("./data/resumes/resume1.pdf")
+# cleanedText, lemmatizedTokens = final_cleaner(raw_text)
+# print(cleanedText)
+# print(lemmatizedTokens)
